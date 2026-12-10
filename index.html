@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>EU Net Carb, GI & GL Táblázat</title>
+  <meta name="description" content="Offline EU Net Carb, Glikémiás Index (GI) és Glikémiás Terhelés (GL) táblázat többnyelvű keresővel.">
+  <meta name="theme-color" content="#10b981" id="theme-color-meta">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Net Carb">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #ecfdf5;
+      --accent-border: #a7f3d0;
+      --green-bg: #dcfce7;
+      --green-txt: #166534;
+      --amber-bg: #fef3c7;
+      --amber-txt: #92400e;
+      --red-bg: #fee2e2;
+      --red-txt: #991b1b;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      --radius: 12px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #10b981;
+      --accent-dark: #34d399;
+      --accent-soft: #064e3b;
+      --accent-border: #047857;
+      --green-bg: #064e3b;
+      --green-txt: #6ee7b7;
+      --amber-bg: #78350f;
+      --amber-txt: #fcd34d;
+      --red-bg: #7f1d1d;
+      --red-txt: #fca5a5;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 48px;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 12px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 0 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      letter-spacing: 0.4px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .add-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .add-btn:hover {
+      background: var(--accent-dark);
+    }
+
+    /* Search & Controls */
+    .controls {
+      padding: 4px 0 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 34px 0 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-search.visible {
+      display: flex;
+    }
+
+    /* Category Picker Button (Scroll-free) */
+    .cat-picker-wrap {
+      position: relative;
+    }
+
+    .cat-trigger {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .cat-trigger.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .cat-panel {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 10px;
+    }
+
+    .cat-panel.open {
+      display: block;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    @media (min-width: 640px) {
+      .cat-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .cat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .cat-item:hover {
+      border-color: var(--accent);
+    }
+
+    .cat-item.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .cat-count {
+      font-size: 11px;
+      opacity: 0.8;
+      background: rgba(128,128,128,0.16);
+      padding: 1px 6px;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+
+    .cat-item.selected .cat-count {
+      background: rgba(255,255,255,0.25);
+      opacity: 1;
+    }
+
+    /* Quick Filters (Full-width 3-column grid, no scroll) */
+    .quick-filters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .qf-btn {
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+
+    .qf-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    /* Status bar */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 2px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .reset-btn {
+      border: none;
+      background: none;
+      color: var(--accent-dark);
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      padding: 2px 6px;
+      display: none;
+    }
+
+    .reset-btn.visible {
+      display: inline-block;
+    }
+
+    /* Table */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    thead {
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      padding: 10px 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      text-align: center;
+    }
+
+    th:first-child {
+      text-align: left;
+      padding-left: 12px;
+      width: 44%;
+    }
+
+    th.col-net { width: 15%; }
+    th.col-fib { width: 13%; }
+    th.col-gi  { width: 14%; }
+    th.col-gl  { width: 14%; }
+
+    th.sorted {
+      color: var(--accent-dark);
+    }
+
+    td {
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      text-align: center;
+      font-size: 13.5px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    td:first-child {
+      text-align: left;
+      padding-left: 12px;
+    }
+
+    .food-name {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .food-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .match-tag {
+      display: inline-block;
+      font-size: 11px;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 1px 6px;
+      border-radius: 6px;
+      margin-top: 3px;
+    }
+
+    .custom-del {
+      border: none;
+      background: transparent;
+      color: var(--red-txt);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 0 4px;
+      opacity: 0.8;
+    }
+
+    .badge {
+      display: inline-block;
+      min-width: 42px;
+      padding: 3px 6px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .b-green { background: var(--green-bg); color: var(--green-txt); }
+    .b-amber { background: var(--amber-bg); color: var(--amber-txt); }
+    .b-red   { background: var(--red-bg); color: var(--red-txt); }
+    .b-muted { color: var(--text-muted); font-weight: 500; font-size: 13px; }
+
+    .empty-state {
+      padding: 36px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.55);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text-muted);
+    }
+
+    .form-control {
+      width: 100%;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .gl-preview {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 12px 0;
+      font-size: 13.5px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      height: 42px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .info-block {
+      font-size: 13.5px;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .formula-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin: 8px 0 12px;
+    }
+
+    .legend-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      background: var(--surface-alt);
+      border-radius: 8px;
+    }
+
+    .offline-pill {
+      font-size: 11px;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 480px) {
+      .brand-sub { display: none; }
+      th { font-size: 10.5px; padding: 9px 3px; }
+      td { padding: 9px 3px; font-size: 12.5px; }
+      .badge { min-width: 36px; font-size: 12px; padding: 2px 4px; }
+      .food-name { font-size: 13.5px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="container">
+    <div class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">EU</div>
+        <div style="min-width:0">
+          <h1 class="brand-title">Net Carb, GI &amp; GL</h1>
+          <span class="brand-sub">100 g-ra vetítve • Többnyelvű kereső</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="info-btn" title="Jelmagyarázat és képlet" aria-label="Információ">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-btn" title="Világos / Sötét mód" aria-label="Téma váltása">
+          <svg id="theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="add-btn" id="open-add-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Új étel
+        </button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="search-input" class="search-input" placeholder="Keresés (HU, EN, DE, FR, ES, IT)..." autocomplete="off">
+          <button type="button" id="clear-search" class="clear-search" aria-label="Keresés törlése">&times;</button>
+        </div>
+      </div>
+
+      <!-- Scroll-free Category Dropdown Grid -->
+      <div class="cat-picker-wrap">
+        <button type="button" id="cat-trigger" class="cat-trigger">
+          <span id="cat-trigger-label">Összes kategória</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div id="cat-panel" class="cat-panel">
+          <div id="cat-grid" class="cat-grid"></div>
+        </div>
+      </div>
+
+      <!-- Combinable Quick Filters -->
+      <div class="quick-filters">
+        <button type="button" class="qf-btn" data-qf="net">Net &le; 5g</button>
+        <button type="button" class="qf-btn" data-qf="gi">GI &le; 55</button>
+        <button type="button" class="qf-btn" data-qf="gl">GL &le; 10</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="status-bar">
+    <span id="result-count">Betöltés...</span>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" id="reset-filters" class="reset-btn">Szűrők törlése</button>
+      <span class="offline-pill" id="pwa-status">Offline kész</span>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th data-sort="name" class="sorted">Étel <span class="sort-ind">&#9650;</span></th>
+          <th data-sort="net" class="col-net">Net (g) <span class="sort-ind"></span></th>
+          <th data-sort="fiber" class="col-fib">Rost <span class="sort-ind"></span></th>
+          <th data-sort="gi" class="col-gi">GI <span class="sort-ind"></span></th>
+          <th data-sort="gl" class="col-gl">GL <span class="sort-ind"></span></th>
+        </tr>
+      </thead>
+      <tbody id="food-tbody"></tbody>
+    </table>
+    <div id="empty-state" class="empty-state" style="display:none;">
+      Nincs találat a megadott szűrőkkel. Próbálj más keresőszót vagy töröld a szűrőket!
+    </div>
+  </div>
+</main>
+
+<!-- Info Modal -->
+<div class="modal-backdrop" id="info-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 class="modal-title">Jelmagyarázat &amp; EU szabvány</h2>
+      <button type="button" class="close-btn" data-close="info-modal">&times;</button>
+    </div>
+    <div class="info-block">
+      <strong>EU / UK Net Carb (100 g):</strong> A felszívódó szénhidráttartalom (rost nélkül). A táblázat minden értéke 100 g élelmiszerre vonatkozik.
+    </div>
+    <div class="info-block">
+      <strong>Glikémiás terhelés (GL) képlete:</strong>
+      <div class="formula-box">GL = (GI &times; Net Carb) / 100</div>
+    </div>
+    <div class="legend-grid">
+      <div class="legend-row">
+        <strong>Net Carb (g)</strong>
+        <div>
+          <span class="badge b-green">&le; 5</span>
+          <span class="badge b-amber">5,1–15</span>
+          <span class="badge b-red">&gt; 15</span>
+        </div>
+      </div>
+      <div class="legend-row">
+        <strong>GI (Index)</strong>
+        <div>
+          <span class="badge b-green">&le; 55</span>
+          <span class="badge b-amber">56–69</span>
+          <span class="badge b-red">&ge; 70</span>
+        </div>
+      </div>
+      <div class="legend-row">
+        <strong>GL (Terhelés)</strong>
+        <div>
+          <span class="badge b-green">&le; 10</span>
+          <span class="badge b-amber">10,1–19,9</span>
+          <span class="badge b-red">&ge; 20</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Food Modal -->
+<div class="modal-backdrop" id="add-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 class="modal-title">Új saját étel felvétele</h2>
+      <button type="button" class="close-btn" data-close="add-modal">&times;</button>
+    </div>
+    <form id="add-food-form">
+      <div class="form-group">
+        <label class="form-label" for="f-name">Étel neve *</label>
+        <input type="text" id="f-name" class="form-control" required placeholder="pl. Chia puding">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="f-cat">Kategória</label>
+        <select id="f-cat" class="form-control">
+          <option value="zoldseg">Zöldségek</option>
+          <option value="gyumolcs">Gyümölcsök</option>
+          <option value="gabona">Gabona &amp; Pékáru</option>
+          <option value="huvelyes">Hüvelyesek</option>
+          <option value="tej">Tejtermékek &amp; Tojás</option>
+          <option value="hus">Hús, Hal &amp; Fehérje</option>
+          <option value="magvak">Magvak &amp; Diófélék</option>
+          <option value="egyeb">Édesítők, Italok &amp; Egyéb</option>
+        </select>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group">
+          <label class="form-label" for="f-net">Net Carb (g) *</label>
+          <input type="number" step="0.1" min="0" max="100" id="f-net" class="form-control" required placeholder="0.0">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-fiber">Rost (g)</label>
+          <input type="number" step="0.1" min="0" max="100" id="f-fiber" class="form-control" value="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-gi">GI (0–110) *</label>
+          <input type="number" step="1" min="0" max="115" id="f-gi" class="form-control" required placeholder="0">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="f-kw">Idegen nyelvű kulcsszavak (opcionális)</label>
+        <input type="text" id="f-kw" class="form-control" placeholder="pl. chia pudding, Chiasamen">
+      </div>
+      <div class="gl-preview">
+        <span>Számított GL (100 g-ra):</span>
+        <span id="gl-preview-badge" class="badge b-green">0,0</span>
+      </div>
+      <button type="submit" class="submit-btn">Mentés a táblázatba</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  const BASE_FOODS = [{"id": 1, "name": "Spenót (friss)", "cat": "zoldseg", "net": 1.4, "fiber": 2.2, "gi": 15, "kw": "spinach, Spinat, épinards, espinacas, spinaci"}, {"id": 2, "name": "Uborka (kígyóuborka)", "cat": "zoldseg", "net": 2.2, "fiber": 0.5, "gi": 15, "kw": "cucumber, Gurke, concombre, pepino, cetriolo"}, {"id": 3, "name": "Cukkini", "cat": "zoldseg", "net": 2.1, "fiber": 1.0, "gi": 15, "kw": "courgette, zucchini, Zucchini, courgette, calabacín, zucchina"}, {"id": 4, "name": "Brokkoli", "cat": "zoldseg", "net": 4.0, "fiber": 2.6, "gi": 15, "kw": "broccoli, Brokkoli, brocoli, brócoli"}, {"id": 5, "name": "Karfiol", "cat": "zoldseg", "net": 3.0, "fiber": 2.0, "gi": 15, "kw": "cauliflower, Blumenkohl, chou-fleur, coliflor, cavolfiore"}, {"id": 6, "name": "Fejes saláta / Jégsaláta", "cat": "zoldseg", "net": 1.8, "fiber": 1.2, "gi": 15, "kw": "lettuce, iceberg, Salat, Kopfsalat, laitue, lechuga, lattuga"}, {"id": 7, "name": "Rukkola", "cat": "zoldseg", "net": 2.1, "fiber": 1.6, "gi": 15, "kw": "rocket, arugula, Rucola, roquette, rúcula, rucola"}, {"id": 8, "name": "Paradicsom", "cat": "zoldseg", "net": 2.7, "fiber": 1.2, "gi": 15, "kw": "tomato, Tomate, tomate, pomodoro"}, {"id": 9, "name": "Paprika (zöld / TV)", "cat": "zoldseg", "net": 2.9, "fiber": 1.7, "gi": 15, "kw": "green pepper, bell pepper, Paprika, poivron vert, pimiento, peperone"}, {"id": 10, "name": "Kápia / Piros kaliforniai paprika", "cat": "zoldseg", "net": 4.2, "fiber": 2.1, "gi": 15, "kw": "red pepper, bell pepper, rote Paprika, poivron rouge, pimiento rojo"}, {"id": 11, "name": "Csiperkegomba", "cat": "zoldseg", "net": 2.3, "fiber": 1.0, "gi": 15, "kw": "mushroom, button mushroom, Champignon, Pilz, champignon, champiñón, fungo"}, {"id": 12, "name": "Padlizsán", "cat": "zoldseg", "net": 2.9, "fiber": 3.0, "gi": 15, "kw": "aubergine, eggplant, Aubergine, berenjena, melanzana"}, {"id": 13, "name": "Spárga", "cat": "zoldseg", "net": 1.8, "fiber": 2.1, "gi": 15, "kw": "asparagus, Spargel, asperge, espárrago, asparago"}, {"id": 14, "name": "Zeller (szárzeller)", "cat": "zoldseg", "net": 1.4, "fiber": 1.6, "gi": 15, "kw": "celery, Staudensellerie, céleri, apio, sedano"}, {"id": 15, "name": "Zellergumó", "cat": "zoldseg", "net": 5.0, "fiber": 4.2, "gi": 35, "kw": "celeriac, Knollensellerie, céleri-rave, apio nabo, sedano rapa"}, {"id": 16, "name": "Fejes káposzta (fehér)", "cat": "zoldseg", "net": 3.3, "fiber": 2.5, "gi": 15, "kw": "cabbage, white cabbage, Weißkohl, chou, repollo, cavolo"}, {"id": 17, "name": "Savanyú káposzta", "cat": "zoldseg", "net": 1.4, "fiber": 2.9, "gi": 15, "kw": "sauerkraut, Sauerkraut, choucroute, chucrut, crauti"}, {"id": 18, "name": "Kelbimbó", "cat": "zoldseg", "net": 5.2, "fiber": 3.8, "gi": 15, "kw": "brussels sprouts, Rosenkohl, choux de Bruxelles, coles de Bruselas, cavoletti"}, {"id": 19, "name": "Zöldbab", "cat": "zoldseg", "net": 4.3, "fiber": 2.7, "gi": 15, "kw": "green beans, French beans, grüne Bohnen, haricots verts, judías verdes, fagiolini"}, {"id": 20, "name": "Retek (hónapos)", "cat": "zoldseg", "net": 1.8, "fiber": 1.6, "gi": 15, "kw": "radish, Radieschen, radis, rábano, ravanello"}, {"id": 21, "name": "Vöröshagyma", "cat": "zoldseg", "net": 7.6, "fiber": 1.7, "gi": 15, "kw": "onion, Zwiebel, oignon, cebolla, cipolla"}, {"id": 22, "name": "Fokhagyma", "cat": "zoldseg", "net": 28.4, "fiber": 2.1, "gi": 30, "kw": "garlic, Knoblauch, ail, ajo, aglio"}, {"id": 23, "name": "Sárgarépa (nyers)", "cat": "zoldseg", "net": 6.8, "fiber": 2.8, "gi": 35, "kw": "carrot, Karotte, Möhre, carotte, zanahoria, carota"}, {"id": 24, "name": "Cékla (főtt)", "cat": "zoldseg", "net": 7.6, "fiber": 2.0, "gi": 64, "kw": "beetroot, beet, Rote Bete, betterave, remolacha, barbabietola"}, {"id": 25, "name": "Sütőtök (sütve)", "cat": "zoldseg", "net": 9.8, "fiber": 2.0, "gi": 65, "kw": "pumpkin, butternut squash, Kürbis, potiron, calabaza, zucca"}, {"id": 26, "name": "Burgonya / Krumpli (főtt)", "cat": "zoldseg", "net": 18.2, "fiber": 1.8, "gi": 78, "kw": "potato, boiled potato, Kartoffel, pomme de terre, patata"}, {"id": 27, "name": "Édesburgonya (főtt)", "cat": "zoldseg", "net": 17.1, "fiber": 3.0, "gi": 63, "kw": "sweet potato, Süßkartoffel, patate douce, boniato, batata"}, {"id": 28, "name": "Csemegekukorica (főtt)", "cat": "zoldseg", "net": 18.7, "fiber": 2.4, "gi": 52, "kw": "sweetcorn, corn, Mais, maïs, maíz, mais"}, {"id": 29, "name": "Avokádó", "cat": "gyumolcs", "net": 1.8, "fiber": 6.7, "gi": 15, "kw": "avocado, Avocado, avocat, aguacate"}, {"id": 30, "name": "Citrom", "cat": "gyumolcs", "net": 6.5, "fiber": 2.8, "gi": 20, "kw": "lemon, Zitrone, citron, limón, limone"}, {"id": 31, "name": "Eper / Szamóca", "cat": "gyumolcs", "net": 5.7, "fiber": 2.0, "gi": 41, "kw": "strawberry, Erdbeere, fraise, fresa, fragola"}, {"id": 32, "name": "Málna", "cat": "gyumolcs", "net": 5.4, "fiber": 6.5, "gi": 32, "kw": "raspberry, Himbeere, framboise, frambuesa, lampone"}, {"id": 33, "name": "Szeder", "cat": "gyumolcs", "net": 4.3, "fiber": 5.3, "gi": 25, "kw": "blackberry, Brombeere, mûre, mora"}, {"id": 34, "name": "Áfonya (fekete)", "cat": "gyumolcs", "net": 12.1, "fiber": 2.4, "gi": 53, "kw": "blueberry, Heidelbeere, Blaubeere, myrtille, arándano, mirtillo"}, {"id": 35, "name": "Ribizli (piros)", "cat": "gyumolcs", "net": 9.5, "fiber": 4.3, "gi": 25, "kw": "redcurrant, Johannisbeere, groseille, grosella, ribes"}, {"id": 36, "name": "Görögdinnye", "cat": "gyumolcs", "net": 7.2, "fiber": 0.4, "gi": 76, "kw": "watermelon, Wassermelone, pastèque, sandía, anguria"}, {"id": 37, "name": "Sárgadinnye", "cat": "gyumolcs", "net": 7.3, "fiber": 0.9, "gi": 65, "kw": "cantaloupe, melon, Zuckermelone, melon, melón, melone"}, {"id": 38, "name": "Őszibarack", "cat": "gyumolcs", "net": 8.0, "fiber": 1.5, "gi": 42, "kw": "peach, Pfirsich, pêche, melocotón, pesca"}, {"id": 39, "name": "Sárgabarack", "cat": "gyumolcs", "net": 9.1, "fiber": 2.0, "gi": 34, "kw": "apricot, Aprikose, Marille, abricot, albaricoque, albicocca"}, {"id": 40, "name": "Szilva", "cat": "gyumolcs", "net": 10.0, "fiber": 1.4, "gi": 40, "kw": "plum, Pflaume, Zwetschge, prune, ciruela, prugna"}, {"id": 41, "name": "Narancs", "cat": "gyumolcs", "net": 9.4, "fiber": 2.4, "gi": 43, "kw": "orange, Orange, orange, naranja, arancia"}, {"id": 42, "name": "Grapefruit", "cat": "gyumolcs", "net": 6.5, "fiber": 1.6, "gi": 25, "kw": "grapefruit, Grapefruit, pamplemousse, pomelo, pompelmo"}, {"id": 43, "name": "Alma", "cat": "gyumolcs", "net": 11.4, "fiber": 2.4, "gi": 36, "kw": "apple, Apfel, pomme, manzana, mela"}, {"id": 44, "name": "Körte", "cat": "gyumolcs", "net": 12.1, "fiber": 3.1, "gi": 38, "kw": "pear, Birne, poire, pera"}, {"id": 45, "name": "Kivi", "cat": "gyumolcs", "net": 11.7, "fiber": 3.0, "gi": 50, "kw": "kiwi, kiwifruit, Kiwi"}, {"id": 46, "name": "Meggy / Cseresznye", "cat": "gyumolcs", "net": 12.2, "fiber": 2.1, "gi": 22, "kw": "cherry, sour cherry, Kirsche, Sauerkirsche, cerise, cereza, ciliegia"}, {"id": 47, "name": "Szőlő", "cat": "gyumolcs", "net": 17.2, "fiber": 0.9, "gi": 59, "kw": "grapes, Trauben, raisin, uvas, uva"}, {"id": 48, "name": "Banán (érett)", "cat": "gyumolcs", "net": 20.2, "fiber": 2.6, "gi": 51, "kw": "banana, Banane, banane, plátano"}, {"id": 49, "name": "Árpagyöngy / gersli (főtt)", "cat": "gabona", "net": 24.4, "fiber": 3.8, "gi": 28, "kw": "pearl barley, barley cooked, Graupen, Perlgraupen, orge perlé, cebada perlada, orzo perlato, árpa"}, {"id": 50, "name": "Árpagyöngy / gersli (száraz)", "cat": "gabona", "net": 62.1, "fiber": 15.6, "gi": 28, "kw": "pearl barley dry, Graupen trocken, orge perlé sec, cebada perlada, orzo perlato, árpa"}, {"id": 51, "name": "Zabpehely (száraz)", "cat": "gabona", "net": 58.7, "fiber": 10.6, "gi": 55, "kw": "oats, rolled oats, porridge, Haferflocken, flocons d'avoine, avena, fiocchi d'avena"}, {"id": 52, "name": "Zabkása (vízzel főzve)", "cat": "gabona", "net": 10.3, "fiber": 1.7, "gi": 55, "kw": "porridge, oatmeal, Haferbrei, bouillie d'avoine"}, {"id": 53, "name": "Fehér kenyér", "cat": "gabona", "net": 49.0, "fiber": 2.7, "gi": 75, "kw": "white bread, Weißbrot, pain blanc, pan blanco, pane bianco"}, {"id": 54, "name": "Teljes kiőrlésű kenyér", "cat": "gabona", "net": 38.0, "fiber": 7.0, "gi": 55, "kw": "wholemeal bread, whole wheat bread, Vollkornbrot, pain complet, pan integral, pane integrale"}, {"id": 55, "name": "Rozskenyér (100% kovászos)", "cat": "gabona", "net": 40.5, "fiber": 6.5, "gi": 50, "kw": "rye bread, sourdough, Roggenbrot, pain de seigle, pan de centeno, pane di segale"}, {"id": 56, "name": "Kifli / Zsemle (fehér)", "cat": "gabona", "net": 53.0, "fiber": 2.5, "gi": 75, "kw": "bread roll, bun, Brötchen, Semmel, petit pain, panecillo, panino"}, {"id": 57, "name": "Fehér rizs (főtt)", "cat": "gabona", "net": 28.0, "fiber": 0.4, "gi": 73, "kw": "white rice, Reis gekocht, riz blanc, arroz blanco, riso bianco"}, {"id": 58, "name": "Basmati rizs (főtt)", "cat": "gabona", "net": 25.2, "fiber": 0.6, "gi": 58, "kw": "basmati rice, Basmatireis, riz basmati, arroz basmati, riso basmati"}, {"id": 59, "name": "Barna rizs (főtt)", "cat": "gabona", "net": 21.7, "fiber": 1.8, "gi": 50, "kw": "brown rice, Naturreis, Vollkornreis, riz complet, arroz integral, riso integrale"}, {"id": 60, "name": "Durum tészta (főtt, al dente)", "cat": "gabona", "net": 25.0, "fiber": 1.8, "gi": 49, "kw": "pasta, spaghetti, Nudeln, pâtes, pasta"}, {"id": 61, "name": "Teljes kiőrlésű tészta (főtt)", "cat": "gabona", "net": 22.6, "fiber": 3.9, "gi": 42, "kw": "wholewheat pasta, Vollkornnudeln, pâtes complètes, pasta integral"}, {"id": 62, "name": "Quinoa (főtt)", "cat": "gabona", "net": 18.5, "fiber": 2.8, "gi": 53, "kw": "quinoa, Quinoa, quinua"}, {"id": 63, "name": "Bulgur (főtt)", "cat": "gabona", "net": 14.1, "fiber": 4.5, "gi": 48, "kw": "bulgur wheat, Bulgur, boulgour"}, {"id": 64, "name": "Hajdina (főtt)", "cat": "gabona", "net": 17.2, "fiber": 2.7, "gi": 54, "kw": "buckwheat, Buchweizen, sarrasin, trigo sarraceno, grano saraceno"}, {"id": 65, "name": "Köles (főtt)", "cat": "gabona", "net": 22.4, "fiber": 1.3, "gi": 71, "kw": "millet, Hirse, millet, mijo, miglio"}, {"id": 66, "name": "Kuszkusz (főtt)", "cat": "gabona", "net": 21.8, "fiber": 1.4, "gi": 65, "kw": "couscous, Couscous, cuscús"}, {"id": 67, "name": "Puffasztott rizs", "cat": "gabona", "net": 78.0, "fiber": 4.0, "gi": 82, "kw": "rice cake, Reiswaffel, galette de riz, tortita de arroz, galletta di riso"}, {"id": 68, "name": "Búzaliszt (BL55 fehér)", "cat": "gabona", "net": 73.0, "fiber": 2.7, "gi": 85, "kw": "white flour, wheat flour, Weizenmehl, farine de blé, harina de trigo, farina"}, {"id": 69, "name": "Lencse (főtt)", "cat": "huvelyes", "net": 12.2, "fiber": 7.9, "gi": 32, "kw": "lentils, Linsen, lentilles, lentejas, lenticchie"}, {"id": 70, "name": "Vörös lencse (főtt)", "cat": "huvelyes", "net": 13.5, "fiber": 7.5, "gi": 26, "kw": "red lentils, rote Linsen, lentilles corail, lentejas rojas"}, {"id": 71, "name": "Csicseriborsó (főtt)", "cat": "huvelyes", "net": 19.8, "fiber": 7.6, "gi": 28, "kw": "chickpeas, garbanzo, Kichererbsen, pois chiches, garbanzos, ceci"}, {"id": 72, "name": "Humusz (hummus)", "cat": "huvelyes", "net": 8.3, "fiber": 6.0, "gi": 15, "kw": "hummus, houmous, Hummus"}, {"id": 73, "name": "Vörös vesebab (főtt)", "cat": "huvelyes", "net": 16.4, "fiber": 6.4, "gi": 24, "kw": "kidney beans, Kidneybohnen, haricots rouges, alubias rojas, fagioli rossi"}, {"id": 74, "name": "Fehérbab (főtt)", "cat": "huvelyes", "net": 18.8, "fiber": 6.3, "gi": 31, "kw": "white beans, cannellini, weiße Bohnen, haricots blancs, alubias blancas, fagioli bianchi"}, {"id": 75, "name": "Zöldborsó (főtt)", "cat": "huvelyes", "net": 10.1, "fiber": 5.5, "gi": 48, "kw": "green peas, garden peas, Erbsen, petits pois, guisantes, piselli"}, {"id": 76, "name": "Sárgaborsó (főtt)", "cat": "huvelyes", "net": 12.8, "fiber": 8.3, "gi": 32, "kw": "split peas, yellow peas, gelbe Erbsen, pois cassés"}, {"id": 77, "name": "Szójabab / Edamame (főtt)", "cat": "huvelyes", "net": 4.7, "fiber": 5.2, "gi": 15, "kw": "soybeans, edamame, Sojabohnen, soja, fagioli di soia"}, {"id": 78, "name": "Tofu (natúr)", "cat": "huvelyes", "net": 1.6, "fiber": 0.3, "gi": 15, "kw": "tofu, bean curd, Tofu"}, {"id": 79, "name": "Tyúktojás", "cat": "tej", "net": 0.7, "fiber": 0.0, "gi": 0, "kw": "egg, eggs, Ei, Eier, œuf, huevo, uovo"}, {"id": 80, "name": "Vaj (82%)", "cat": "tej", "net": 0.6, "fiber": 0.0, "gi": 0, "kw": "butter, Butter, beurre, mantequilla, burro"}, {"id": 81, "name": "Tej (2,8% / teljes)", "cat": "tej", "net": 4.8, "fiber": 0.0, "gi": 39, "kw": "milk, whole milk, Milch, lait, leche, latte"}, {"id": 82, "name": "Natúr joghurt", "cat": "tej", "net": 4.5, "fiber": 0.0, "gi": 36, "kw": "plain yogurt, yoghurt, Naturjoghurt, yaourt nature, yogur, yogurt"}, {"id": 83, "name": "Görög joghurt (10%)", "cat": "tej", "net": 3.6, "fiber": 0.0, "gi": 12, "kw": "Greek yogurt, griechischer Joghurt, yaourt grec, yogur griego, yogurt greco"}, {"id": 84, "name": "Kefir", "cat": "tej", "net": 4.2, "fiber": 0.0, "gi": 36, "kw": "kefir, Kefir, kéfir"}, {"id": 85, "name": "Tejföl (20%)", "cat": "tej", "net": 3.5, "fiber": 0.0, "gi": 20, "kw": "sour cream, Schmand, saure Sahne, crème fraîche, crema agria, panna acida"}, {"id": 86, "name": "Habtejszín (30%)", "cat": "tej", "net": 3.0, "fiber": 0.0, "gi": 15, "kw": "double cream, heavy cream, whipping cream, Schlagsahne, crème liquide, nata, panna"}, {"id": 87, "name": "Túró (félzsíros tehéntúró)", "cat": "tej", "net": 3.5, "fiber": 0.0, "gi": 30, "kw": "quark, curd cheese, Quark, Topfen, fromage blanc, requesón, ricotta"}, {"id": 88, "name": "Cottage cheese", "cat": "tej", "net": 3.0, "fiber": 0.0, "gi": 10, "kw": "cottage cheese, Hüttenkäse, körniger Frischkäse, fromage cottage"}, {"id": 89, "name": "Trappista / Gouda / Cheddar sajt", "cat": "tej", "net": 0.5, "fiber": 0.0, "gi": 0, "kw": "cheese, cheddar, gouda, Käse, fromage, queso, formaggio"}, {"id": 90, "name": "Parmezán sajt", "cat": "tej", "net": 0.1, "fiber": 0.0, "gi": 0, "kw": "parmesan, Parmigiano, Parmesan"}, {"id": 91, "name": "Mozzarella", "cat": "tej", "net": 2.2, "fiber": 0.0, "gi": 0, "kw": "mozzarella, Mozzarella"}, {"id": 92, "name": "Feta sajt", "cat": "tej", "net": 1.5, "fiber": 0.0, "gi": 0, "kw": "feta cheese, Feta, Schafskäse"}, {"id": 93, "name": "Mascarpone", "cat": "tej", "net": 3.6, "fiber": 0.0, "gi": 0, "kw": "mascarpone, Mascarpone"}, {"id": 94, "name": "Csirkemell filé", "cat": "hus", "net": 0.0, "fiber": 0.0, "gi": 0, "kw": "chicken breast, Hähnchenbrust, blanc de poulet, pechuga de pollo, petto di pollo"}, {"id": 95, "name": "Pulykamell", "cat": "hus", "net": 0.0, "fiber": 0.0, "gi": 0, "kw": "turkey breast, Putenbrust, dinde, pavo, tacchino"}, {"id": 96, "name": "Sertéskaraj / Szűzpecsenye", "cat": "hus", "net": 0.0, "fiber": 0.0, "gi": 0, "kw": "pork loin, pork tenderloin, Schweinefilet, porc, cerdo, maiale"}, {"id": 97, "name": "Marhahús (hátszín / bélszín)", "cat": "hus", "net": 0.0, "fiber": 0.0, "gi": 0, "kw": "beef, steak, Rindfleisch, bœuf, ternera, manzo"}, {"id": 98, "name": "Csirkemáj", "cat": "hus", "net": 0.9, "fiber": 0.0, "gi": 0, "kw": "chicken liver, Hühnerleber, foie de volaille, hígado, fegato"}, {"id": 99, "name": "Lazac", "cat": "hus", "net": 0.0, "fiber": 0.0, "gi": 0, "kw": "salmon, Lachs, saumon, salmón, salmone"}, {"id": 100, "name": "Tonhal (natúr konzerv)", "cat": "hus", "net": 0.0, "fiber": 0.0, "gi": 0, "kw": "tuna, Thunfisch, thon, atún, tonno"}, {"id": 101, "name": "Makréla / Szardínia", "cat": "hus", "net": 0.0, "fiber": 0.0, "gi": 0, "kw": "mackerel, sardines, Makrele, Sardinen, maquereau, caballa, sgombro"}, {"id": 102, "name": "Tőkehal / Hekk", "cat": "hus", "net": 0.0, "fiber": 0.0, "gi": 0, "kw": "cod, hake, Kabeljau, Seehecht, cabillaud, merluza, merluzzo"}, {"id": 103, "name": "Garnélarák", "cat": "hus", "net": 0.2, "fiber": 0.0, "gi": 0, "kw": "prawns, shrimp, Garnelen, crevettes, gambas, gamberi"}, {"id": 104, "name": "Füstölt kolbász / Szalámi", "cat": "hus", "net": 1.0, "fiber": 0.0, "gi": 0, "kw": "sausage, salami, Wurst, Salami, saucisson, chorizo, salame"}, {"id": 105, "name": "Bacon / Füstölt szalonna", "cat": "hus", "net": 0.5, "fiber": 0.0, "gi": 0, "kw": "bacon, Speck, lardons, panceta, pancetta"}, {"id": 106, "name": "Dió", "cat": "magvak", "net": 7.0, "fiber": 6.7, "gi": 15, "kw": "walnut, Walnuss, noix, nuez, noce"}, {"id": 107, "name": "Mandula", "cat": "magvak", "net": 9.1, "fiber": 12.5, "gi": 15, "kw": "almond, Mandel, amande, almendra, mandorla"}, {"id": 108, "name": "Mogyoró (törökmogyoró)", "cat": "magvak", "net": 7.0, "fiber": 9.7, "gi": 15, "kw": "hazelnut, Haselnuss, noisette, avellana, nocciola"}, {"id": 109, "name": "Földimogyoró", "cat": "magvak", "net": 7.6, "fiber": 8.5, "gi": 14, "kw": "peanut, Erdnuss, cacahuète, cacahuete, arachide"}, {"id": 110, "name": "Kesudió", "cat": "magvak", "net": 26.9, "fiber": 3.3, "gi": 22, "kw": "cashew, Cashew, noix de cajou, anacardo, anacardio"}, {"id": 111, "name": "Pisztácia", "cat": "magvak", "net": 17.7, "fiber": 10.3, "gi": 15, "kw": "pistachio, Pistazie, pistache, pistacho, pistacchio"}, {"id": 112, "name": "Pekándió", "cat": "magvak", "net": 4.3, "fiber": 9.6, "gi": 10, "kw": "pecan, Pekannuss, noix de pécan, nuez pecana"}, {"id": 113, "name": "Makadámdió", "cat": "magvak", "net": 5.2, "fiber": 8.6, "gi": 10, "kw": "macadamia, Macadamia"}, {"id": 114, "name": "Tökmag", "cat": "magvak", "net": 4.7, "fiber": 6.0, "gi": 25, "kw": "pumpkin seeds, Kürbiskerne, graines de courge, pipas de calabaza, semi di zucca"}, {"id": 115, "name": "Napraforgómag", "cat": "magvak", "net": 11.4, "fiber": 8.6, "gi": 35, "kw": "sunflower seeds, Sonnenblumenkerne, graines de tournesol, pipas de girasol, semi di girasole"}, {"id": 116, "name": "Chia mag / Lenmag", "cat": "magvak", "net": 2.0, "fiber": 34.4, "gi": 1, "kw": "chia seeds, flaxseed, linseed, Chiasamen, Leinsamen, graines de chia, lin, semillas de chía, lino"}, {"id": 117, "name": "Olívaolaj / Kókuszolaj", "cat": "egyeb", "net": 0.0, "fiber": 0.0, "gi": 0, "kw": "olive oil, coconut oil, Olivenöl, huile d'olive, aceite de oliva, olio d'oliva"}, {"id": 118, "name": "Étcsokoládé (85%)", "cat": "egyeb", "net": 19.0, "fiber": 11.0, "gi": 23, "kw": "dark chocolate 85%, Zartbitterschokolade, chocolat noir, chocolate negro, cioccolato fondente"}, {"id": 119, "name": "Étcsokoládé (70%)", "cat": "egyeb", "net": 33.0, "fiber": 10.9, "gi": 25, "kw": "dark chocolate 70%, dunkle Schokolade, chocolat noir"}, {"id": 120, "name": "Kakaópor (cukrozatlan)", "cat": "egyeb", "net": 19.6, "fiber": 33.2, "gi": 20, "kw": "cocoa powder, Kakaopulver, cacao, cacao en polvo"}, {"id": 121, "name": "Méz", "cat": "egyeb", "net": 82.0, "fiber": 0.2, "gi": 61, "kw": "honey, Honig, miel, miele"}, {"id": 122, "name": "Kristálycukor", "cat": "egyeb", "net": 100.0, "fiber": 0.0, "gi": 65, "kw": "sugar, sucrose, Zucker, sucre, azúcar, zucchero"}, {"id": 123, "name": "Eritrit / Stevia", "cat": "egyeb", "net": 0.0, "fiber": 0.0, "gi": 0, "kw": "erythritol, stevia, Erythrit, Stevia, érythritol, eritritol"}, {"id": 124, "name": "Mandulatej (cukrozatlan)", "cat": "egyeb", "net": 0.3, "fiber": 0.4, "gi": 25, "kw": "almond milk unsweetened, Mandelmilch, lait d'amande, leche de almendra, latte di mandorla"}, {"id": 125, "name": "Zabtej (cukrozatlan)", "cat": "egyeb", "net": 6.7, "fiber": 0.8, "gi": 69, "kw": "oat milk, Hafermilch, lait d'avoine, bebida de avena, latte d'avena"}, {"id": 126, "name": "Száraz bor (fehér / vörös)", "cat": "egyeb", "net": 2.6, "fiber": 0.0, "gi": 0, "kw": "dry wine, red wine, white wine, Wein, vin sec, vino seco, vino secco"}];
+
+  const CATEGORIES = [
+    { id: 'all', label: 'Összes kategória', icon: '📋' },
+    { id: 'zoldseg', label: 'Zöldségek', icon: '🥦' },
+    { id: 'gyumolcs', label: 'Gyümölcsök', icon: '🍓' },
+    { id: 'gabona', label: 'Gabona & Pékáru', icon: '🌾' },
+    { id: 'huvelyes', label: 'Hüvelyesek', icon: '🫘' },
+    { id: 'tej', label: 'Tej & Tojás', icon: '🧀' },
+    { id: 'hus', label: 'Hús & Hal', icon: '🥩' },
+    { id: 'magvak', label: 'Magvak & Dió', icon: '🥜' },
+    { id: 'egyeb', label: 'Italok & Egyéb', icon: '🍫' }
+  ];
+
+  const STORAGE_KEY = 'eu_netcarb_custom_foods_v1';
+  const THEME_KEY = 'eu_netcarb_theme_v1';
+
+  let customFoods = [];
+  try {
+    customFoods = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  } catch (e) {
+    customFoods = [];
+  }
+
+  let state = {
+    search: '',
+    category: 'all',
+    qf: { net: false, gi: false, gl: false },
+    sortBy: 'name',
+    sortDir: 1
+  };
+
+  function normalizeText(str) {
+    return (str || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/ß/g, 'ss')
+      .trim();
+  }
+
+  function calcGL(net, gi) {
+    return Math.round(((net * gi) / 100) * 10) / 10;
+  }
+
+  function fmtNum(n) {
+    return Number(n).toFixed(1).replace('.', ',');
+  }
+
+  function getAllFoods() {
+    return [...customFoods, ...BASE_FOODS].map(item => ({
+      ...item,
+      gl: calcGL(item.net, item.gi)
+    }));
+  }
+
+  function getNetBadge(v) {
+    if (v <= 5) return 'b-green';
+    if (v <= 15) return 'b-amber';
+    return 'b-red';
+  }
+
+  function getGiBadge(v) {
+    if (v <= 55) return 'b-green';
+    if (v <= 69) return 'b-amber';
+    return 'b-red';
+  }
+
+  function getGlBadge(v) {
+    if (v <= 10) return 'b-green';
+    if (v < 20) return 'b-amber';
+    return 'b-red';
+  }
+
+  function getCatLabel(catId) {
+    const found = CATEGORIES.find(c => c.id === catId);
+    return found ? found.label : catId;
+  }
+
+  function renderCategoryGrid() {
+    const all = getAllFoods();
+    const counts = { all: all.length };
+    all.forEach(f => {
+      counts[f.cat] = (counts[f.cat] || 0) + 1;
+    });
+
+    const grid = document.getElementById('cat-grid');
+    grid.innerHTML = CATEGORIES.map(c => {
+      const selected = state.category === c.id ? 'selected' : '';
+      return `
+        <button type="button" class="cat-item ${selected}" data-cat="${c.id}">
+          <span>${c.icon} ${c.label}</span>
+          <span class="cat-count">${counts[c.id] || 0}</span>
+        </button>
+      `;
+    }).join('');
+
+    const currentCat = CATEGORIES.find(c => c.id === state.category) || CATEGORIES[0];
+    const trigger = document.getElementById('cat-trigger');
+    document.getElementById('cat-trigger-label').textContent =
+      `${currentCat.icon} ${currentCat.label} (${counts[currentCat.id] || 0})`;
+    trigger.classList.toggle('active', state.category !== 'all');
+  }
+
+  function renderTable() {
+    const all = getAllFoods();
+    const q = normalizeText(state.search);
+
+    let filtered = all.map(item => {
+      let matchedKw = '';
+      if (q) {
+        const nameNorm = normalizeText(item.name);
+        if (!nameNorm.includes(q)) {
+          const kwList = (item.kw || '').split(',').map(k => k.trim()).filter(Boolean);
+          const match = kwList.find(k => normalizeText(k).includes(q));
+          if (!match) return null;
+          matchedKw = match;
+        }
+      }
+      if (state.category !== 'all' && item.cat !== state.category) return null;
+      if (state.qf.net && item.net > 5) return null;
+      if (state.qf.gi && item.gi > 55) return null;
+      if (state.qf.gl && item.gl > 10) return null;
+      return { ...item, matchedKw };
+    }).filter(Boolean);
+
+    filtered.sort((a, b) => {
+      if (state.sortBy === 'name') {
+        return a.name.localeCompare(b.name, 'hu') * state.sortDir;
+      }
+      return (a[state.sortBy] - b[state.sortBy]) * state.sortDir;
+    });
+
+    const tbody = document.getElementById('food-tbody');
+    const emptyState = document.getElementById('empty-state');
+    document.getElementById('result-count').textContent = `${filtered.length} / ${all.length} élelmiszer`;
+
+    const hasFilters = Boolean(q || state.category !== 'all' || state.qf.net || state.qf.gi || state.qf.gl);
+    document.getElementById('reset-filters').classList.toggle('visible', hasFilters);
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '';
+      emptyState.style.display = 'block';
+      return;
+    }
+    emptyState.style.display = 'none';
+
+    tbody.innerHTML = filtered.map(item => {
+      const customTag = item.custom
+        ? `<button type="button" class="custom-del" data-del="${item.id}" title="Törlés">&#10005;</button>`
+        : '';
+      const kwHtml = item.matchedKw
+        ? `<div class="match-tag">Egyezés: ${item.matchedKw}</div>`
+        : '';
+      return `
+        <tr>
+          <td>
+            <div class="food-name">${item.name} ${customTag}</div>
+            <div class="food-meta">${getCatLabel(item.cat)}</div>
+            ${kwHtml}
+          </td>
+          <td><span class="badge ${getNetBadge(item.net)}">${fmtNum(item.net)}</span></td>
+          <td><span class="b-muted">${fmtNum(item.fiber)}</span></td>
+          <td><span class="badge ${getGiBadge(item.gi)}">${item.gi}</span></td>
+          <td><span class="badge ${getGlBadge(item.gl)}">${fmtNum(item.gl)}</span></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function updateSortHeaders() {
+    document.querySelectorAll('thead th').forEach(th => {
+      const col = th.dataset.sort;
+      const ind = th.querySelector('.sort-ind');
+      if (col === state.sortBy) {
+        th.classList.add('sorted');
+        ind.innerHTML = state.sortDir === 1 ? '&#9650;' : '&#9660;';
+      } else {
+        th.classList.remove('sorted');
+        ind.innerHTML = '';
+      }
+    });
+  }
+
+  // Events
+  const searchInput = document.getElementById('search-input');
+  const clearSearchBtn = document.getElementById('clear-search');
+  searchInput.addEventListener('input', (e) => {
+    state.search = e.target.value;
+    clearSearchBtn.classList.toggle('visible', state.search.length > 0);
+    renderTable();
+  });
+
+  clearSearchBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    state.search = '';
+    clearSearchBtn.classList.remove('visible');
+    searchInput.focus();
+    renderTable();
+  });
+
+  const catTrigger = document.getElementById('cat-trigger');
+  const catPanel = document.getElementById('cat-panel');
+  catTrigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    catPanel.classList.toggle('open');
+  });
+
+  document.getElementById('cat-grid').addEventListener('click', (e) => {
+    const btn = e.target.closest('.cat-item');
+    if (!btn) return;
+    state.category = btn.dataset.cat;
+    catPanel.classList.remove('open');
+    renderCategoryGrid();
+    renderTable();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!catPanel.contains(e.target) && e.target !== catTrigger) {
+      catPanel.classList.remove('open');
+    }
+  });
+
+  document.querySelectorAll('.qf-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.qf;
+      state.qf[key] = !state.qf[key];
+      btn.classList.toggle('active', state.qf[key]);
+      renderTable();
+    });
+  });
+
+  document.getElementById('reset-filters').addEventListener('click', () => {
+    state.search = '';
+    state.category = 'all';
+    state.qf = { net: false, gi: false, gl: false };
+    searchInput.value = '';
+    clearSearchBtn.classList.remove('visible');
+    document.querySelectorAll('.qf-btn').forEach(b => b.classList.remove('active'));
+    renderCategoryGrid();
+    renderTable();
+  });
+
+  document.querySelectorAll('thead th').forEach(th => {
+    th.addEventListener('click', () => {
+      const col = th.dataset.sort;
+      if (state.sortBy === col) {
+        state.sortDir *= -1;
+      } else {
+        state.sortBy = col;
+        state.sortDir = 1;
+      }
+      updateSortHeaders();
+      renderTable();
+    });
+  });
+
+  document.getElementById('food-tbody').addEventListener('click', (e) => {
+    const delBtn = e.target.closest('.custom-del');
+    if (!delBtn) return;
+    const id = Number(delBtn.dataset.del);
+    if (confirm('Törlöd ezt a saját ételt?')) {
+      customFoods = customFoods.filter(f => f.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(customFoods));
+      renderCategoryGrid();
+      renderTable();
+    }
+  });
+
+  // Modals
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  document.getElementById('info-btn').addEventListener('click', () => openModal('info-modal'));
+  document.getElementById('open-add-btn').addEventListener('click', () => openModal('add-modal'));
+
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.close));
+  });
+
+  document.querySelectorAll('.modal-backdrop').forEach(bg => {
+    bg.addEventListener('click', (e) => {
+      if (e.target === bg) bg.classList.remove('open');
+    });
+  });
+
+  // Live GL preview in Add modal
+  const fNet = document.getElementById('f-net');
+  const fGi = document.getElementById('f-gi');
+  const glPreviewBadge = document.getElementById('gl-preview-badge');
+  function updateGlPreview() {
+    const n = parseFloat(fNet.value) || 0;
+    const g = parseFloat(fGi.value) || 0;
+    const gl = calcGL(n, g);
+    glPreviewBadge.textContent = fmtNum(gl);
+    glPreviewBadge.className = 'badge ' + getGlBadge(gl);
+  }
+  fNet.addEventListener('input', updateGlPreview);
+  fGi.addEventListener('input', updateGlPreview);
+
+  document.getElementById('add-food-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const newFood = {
+      id: Date.now(),
+      name: document.getElementById('f-name').value.trim(),
+      cat: document.getElementById('f-cat').value,
+      net: parseFloat(fNet.value) || 0,
+      fiber: parseFloat(document.getElementById('f-fiber').value) || 0,
+      gi: parseInt(fGi.value, 10) || 0,
+      kw: document.getElementById('f-kw').value.trim(),
+      custom: true
+    };
+    if (!newFood.name) return;
+    customFoods.unshift(newFood);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customFoods));
+    e.target.reset();
+    updateGlPreview();
+    closeModal('add-modal');
+    renderCategoryGrid();
+    renderTable();
+  });
+
+  // Theme handling
+  function applyTheme(dark) {
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    document.getElementById('theme-color-meta').setAttribute('content', dark ? '#0b1120' : '#10b981');
+    const icon = document.getElementById('theme-icon');
+    if (dark) {
+      icon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+    } else {
+      icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    }
+    localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
+  }
+
+  const savedTheme = localStorage.getItem(THEME_KEY);
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(savedTheme ? savedTheme === 'dark' : prefersDark);
+
+  document.getElementById('theme-btn').addEventListener('click', () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    applyTheme(!isDark);
+  });
+
+  // Initial render
+  renderCategoryGrid();
+  updateSortHeaders();
+  renderTable();
+
+  // Register Service Worker for 100% offline PWA support
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' })
+        .then(() => {
+          document.getElementById('pwa-status').textContent = 'Offline kész';
+        })
+        .catch(() => {
+          document.getElementById('pwa-status').textContent = 'Helyi mód';
+        });
+    });
+  }
+</script>
+</body>
+</html>
